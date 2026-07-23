@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:social_app/responsive/mobile_screen_layout.dart';
 import 'package:social_app/responsive/responsive_layout_screen.dart';
 import 'package:social_app/responsive/web_screen_layout.dart';
+import 'package:social_app/screens/login_screen.dart';
+import 'package:social_app/screens/signup_screen.dart';
 import 'package:social_app/utils/colors.dart';
 
 void main() async {
@@ -37,10 +39,12 @@ class MyApp extends StatelessWidget {
       theme: ThemeData.dark().copyWith(
         scaffoldBackgroundColor: mobileBackgroundColor,
       ),
-      home: const ResponsiveLayoutScreen(
-        mobileScreenLayout: MobileScreenLayout(),
-        webScreenLayout: WebScreenLayout(),
-      ),
+      //home: const ResponsiveLayoutScreen(
+      //  mobileScreenLayout: MobileScreenLayout(),
+      //  webScreenLayout: WebScreenLayout(),
+      //),
+
+      home: SignupScreen(),
     );
   }
 }
