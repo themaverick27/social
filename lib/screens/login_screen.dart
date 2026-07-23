@@ -54,6 +54,7 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 24),
               // button for login
               InkWell(
+                onTap: () {},
                 child: Center(
                   child: Container(
                     width: double.infinity,

@@ -91,11 +91,12 @@ class _SignupScreenState extends State<SignupScreen> {
                 hintText: 'Enter your bio',
                 textInputType: TextInputType.text,
               ),
-
-              // button for login
+              
               const SizedBox(height: 24),
+              // button for signup
 
               InkWell(
+                onTap: () {},
                 child: Center(
                   child: Container(
                     width: double.infinity,
