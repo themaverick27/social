@@ -3,11 +3,20 @@ import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:social_app/resources/storage_methods.dart';
+import 'package:social_app/models/user.dart' as model;
 
 class AuthMethods {
   final FirebaseAuth _auth = FirebaseAuth.instance; // instance of firebase auth
   final FirebaseFirestore _firestore =
       FirebaseFirestore.instance; // instance of firestore
+
+  Future<model.User> getUserDetails() async {
+    User currentUser = _auth.currentUser!;
+
+    DocumentSnapshot snap = await _firestore.collection('users').doc(currentUser.uid).get();
+
+    return model.User.fromSnap(snap);
+  }
 
   // sign up user
   Future<String> signUpUser({
@@ -37,6 +46,22 @@ class AuthMethods {
         );
 
         // add user to our database
+        model.User user = model.User(
+          email: email,
+          uid: cred.user!.uid,
+          photoUrl: photoUrl,
+          username: username,
+          bio: bio,
+          followers: [],
+          following: [],
+        );
+
+        await _firestore
+            .collection('users')
+            .doc(cred.user!.uid)
+            .set(user.toJson());
+
+        /*
         await _firestore.collection('users').doc(cred.user!.uid).set(({
           'username': username,
           'uid': cred.user!.uid,
@@ -46,6 +71,8 @@ class AuthMethods {
           'following': [],
           'photoUrl': photoUrl,
         }));
+
+        */
 
         /*
             // add user to our database - another method (if you don't want uid anywhere)
@@ -61,10 +88,9 @@ class AuthMethods {
         res = "success";
       }
     } on FirebaseAuthException catch (err) {
-      if(err.code == 'invalid-email') {
+      if (err.code == 'invalid-email') {
         res = 'The email is badly formatted.';
-      }
-      else if(err.code == 'weak-password') {
+      } else if (err.code == 'weak-password') {
         res = 'Password should be at least 6 characters.';
       }
       res = err.toString();
@@ -72,21 +98,22 @@ class AuthMethods {
     return res;
   }
 
-
   // Log-in user
   Future<String> loginUser({
     required String email,
-    required String password
+    required String password,
   }) async {
     String res = "Some error occurred!";
 
     try {
       // login user
-      if(email.isNotEmpty || password.isNotEmpty) {
-        await _auth.signInWithEmailAndPassword(email: email, password: password);
+      if (email.isNotEmpty || password.isNotEmpty) {
+        await _auth.signInWithEmailAndPassword(
+          email: email,
+          password: password,
+        );
         res = "success";
-      } 
-      else {
+      } else {
         res = "Please enter all the fields!";
       }
     } on FirebaseAuthException catch (err) {

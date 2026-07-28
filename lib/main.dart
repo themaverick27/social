@@ -2,6 +2,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:social_app/providers/user_provider.dart';
 import 'package:social_app/responsive/mobile_screen_layout.dart';
 import 'package:social_app/responsive/responsive_layout_screen.dart';
 import 'package:social_app/responsive/web_screen_layout.dart';
@@ -11,7 +13,7 @@ import 'package:social_app/utils/colors.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // initialise app based on platform- web or mobile
+  // initialise a pp based on platform- web or mobile
   if (kIsWeb) {
     await Firebase.initializeApp(
       options: const FirebaseOptions(
@@ -33,42 +35,45 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'Social tApp',
-      theme: ThemeData.dark().copyWith(
-        scaffoldBackgroundColor: mobileBackgroundColor,
-      ),
-      home: StreamBuilder(
-        stream: FirebaseAuth.instance.authStateChanges(),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.active) {
-            if (snapshot.hasData) {
-              // means user has been authenticated
-              return const ResponsiveLayoutScreen(
-                mobileScreenLayout: MobileScreenLayout(),
-                webScreenLayout: WebScreenLayout(),
-              );
-            } else if (snapshot.hasError) {
-              //return Center(child: Text('${snapshot.error}'));
+    return MultiProvider(
+      providers: [ChangeNotifierProvider(create: (_) => UserProvider())],
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        title: 'Social tApp',
+        theme: ThemeData.dark().copyWith(
+          scaffoldBackgroundColor: mobileBackgroundColor,
+        ),
+        home: StreamBuilder(
+          stream: FirebaseAuth.instance.authStateChanges(),
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.active) {
+              if (snapshot.hasData) {
+                // means user has been authenticated
+                return const ResponsiveLayoutScreen(
+                  mobileScreenLayout: MobileScreenLayout(),
+                  webScreenLayout: WebScreenLayout(),
+                );
+              } else if (snapshot.hasError) {
+                //return Center(child: Text('${snapshot.error}'));
+                return Center(
+                  child: Text(
+                    'Some internal error occurred. Please try again after some time.',
+                  ),
+                );
+              }
+            }
+
+            // means connection to firebase hasn't been made yet
+            if (snapshot.connectionState == ConnectionState.waiting) {
               return Center(
-                child: Text(
-                  'Some internal error occurred. Please try again after some time.',
-                ),
+                child: CircularProgressIndicator(color: primaryColor),
               );
             }
-          }
 
-          // means connection to firebase hasn't been made yet
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return Center(
-              child: CircularProgressIndicator(color: primaryColor),
-            );
-          }
-
-          // means snapshot do not have any data, it directly indicates user has not been authenticated!
-          return const LoginScreen();
-        },
+            // means snapshot do not have any data, it directly indicates user has not been authenticated!
+            return const LoginScreen();
+          },
+        ),
       ),
     );
   }
