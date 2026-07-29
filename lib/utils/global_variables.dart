@@ -3,7 +3,7 @@ import 'package:social_app/screens/add_post_screen.dart';
 
 const webScreenSize = 600;
 
-const homeScreenItems = [
+List<Widget> homeScreenItems = [
   Text('feed'),
   Text('search'),
   AddPostScreen(),
