@@ -13,7 +13,7 @@ import 'package:social_app/utils/colors.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // initialise a pp based on platform- web or mobile
+  // initialise app based on platform - web or mobile
   if (kIsWeb) {
     await Firebase.initializeApp(
       options: const FirebaseOptions(

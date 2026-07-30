@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:social_app/models/user.dart';
 import 'package:social_app/providers/user_provider.dart';
 import 'package:social_app/resources/firestore_methods.dart';
+import 'package:social_app/screens/comment_screen.dart';
 import 'package:social_app/utils/colors.dart';
 import 'package:social_app/widgets/like_animation.dart';
 
@@ -150,7 +151,9 @@ class _PostCardState extends State<PostCard> {
                 ),
               ),
               IconButton(
-                onPressed: () {},
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (context) => CommentScreen()),
+                ),
                 icon: const Icon(Icons.comment_outlined),
               ),
               IconButton(onPressed: () {}, icon: const Icon(Icons.send)),
