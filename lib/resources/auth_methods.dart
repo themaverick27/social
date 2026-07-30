@@ -126,4 +126,9 @@ class AuthMethods {
     }
     return res;
   }
+
+  // Sign-out User
+  Future<void> signOut() async {
+    await _auth.signOut();
+  }
 }
